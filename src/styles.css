@@ -1,0 +1,205 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+@import "tailwindcss";
+
+/*
+ * Alon Admin — design tokens
+ * Every color, font and radius used by the template lives here.
+ *
+ * Colors are layered:
+ *   1. @theme below = Cobalt accent, light mode (the defaults)
+ *   2. [data-accent="…"] blocks swap the accent color
+ *   3. [data-mode="dark"] swaps surfaces and text, then each accent sets its dark-mode shade
+ * Soft tints and hover shades are mixed from the accent, so a theme only needs 2 hex values.
+ */
+@theme {
+  /* Typefaces */
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces & text */
+  --color-canvas: #f3f5f8;
+  --color-surface: #ffffff;
+  --color-sunken: #e9edf3;
+  --color-line: #dde2ea;
+  --color-ink: #1b2333;
+  --color-ink-soft: #3a4459;
+  --color-muted: #5b6478;
+  --color-faint: #8a93a6;
+  --color-skeleton-hi: #f6f8fb;
+
+  /* Shell: the always-dark surface for the sidebar, highlight card, toasts and tooltips.
+     Tinted slightly toward the accent so each theme feels whole. */
+  --color-shell: color-mix(in oklab, var(--color-primary) 16%, #151a24);
+
+  /* Accent (set per theme) */
+  --color-primary: #3049c9;
+  --color-primary-hover: color-mix(in oklab, var(--color-primary) 84%, black);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 10%, var(--color-surface));
+  --color-on-primary: #ffffff; /* text on accent-filled buttons */
+  --color-primary-on-shell: color-mix(in oklab, var(--color-primary) 45%, white);
+
+  /* Highlight (brand star, sidebar marker, goal bar) */
+  --color-sun: #f2b30c;
+  --color-sun-soft: color-mix(in oklab, var(--color-sun) 18%, var(--color-surface));
+  --color-on-sun: #1b2333;
+
+  /* Status (reserved — never use for decoration) */
+  --color-success: #17734f;
+  --color-success-soft: color-mix(in oklab, var(--color-success) 11%, var(--color-surface));
+  --color-warning: #9a5a0c;
+  --color-warning-soft: color-mix(in oklab, var(--color-warning) 12%, var(--color-surface));
+  --color-danger: #b8382e;
+  --color-danger-soft: color-mix(in oklab, var(--color-danger) 10%, var(--color-surface));
+
+  /* Radius hierarchy: large containers > controls > chips */
+  --radius-card: 14px;
+  --radius-control: 10px;
+
+  /* Elevation: only floating things (menus, toasts) get a shadow */
+  --shadow-float: 0 12px 32px -12px rgb(16 22 34 / 0.28), 0 2px 6px rgb(16 22 34 / 0.08);
+
+  /* Type scale (1.25 ratio, 16px base) */
+  --text-display: 3.052rem;
+  --text-display--line-height: 1.05;
+  --text-h1: 2.441rem;
+  --text-h1--line-height: 1.1;
+  --text-h2: 1.953rem;
+  --text-h2--line-height: 1.15;
+  --text-h3: 1.563rem;
+  --text-h3--line-height: 1.2;
+  --text-h4: 1.25rem;
+  --text-h4--line-height: 1.3;
+
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+
+/* ---------- Accent themes (light mode) ----------
+   Muted, mid-depth hues: every one keeps 4.5:1+ contrast for text on white
+   without the glare of fully saturated color. */
+:root[data-accent="lagoon"]   { --color-primary: #0e706c; }
+:root[data-accent="fern"]     { --color-primary: #3a6f44; }
+:root[data-accent="ube"]      { --color-primary: #674c99; }
+:root[data-accent="rosewood"] { --color-primary: #a2435a; }
+:root[data-accent="graphite"] { --color-primary: #475569; }
+
+/* ---------- Dark mode ----------
+   Deep blue-grey instead of black, off-white text instead of pure white:
+   lower contrast between glyph and ground means less glare and halation. */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --color-canvas: #12161d;
+  --color-surface: #191e27;
+  --color-sunken: #232a35;
+  --color-line: #2d3441;
+  --color-ink: #e2e6ed;
+  --color-ink-soft: #c3cad5;
+  --color-muted: #9aa3b2;
+  --color-faint: #6f7989;
+  --color-skeleton-hi: #2c3441;
+  --avatar-tint: 26%;
+  --color-shell: color-mix(in oklab, var(--color-primary) 9%, #0d1117);
+
+  --color-primary: #93a3f2; /* cobalt */
+  --color-primary-hover: color-mix(in oklab, var(--color-primary) 82%, white);
+  --color-primary-soft: color-mix(in oklab, var(--color-primary) 15%, var(--color-surface));
+  --color-on-primary: #10141b;
+  --color-primary-on-shell: var(--color-primary);
+
+  --color-sun: #e9bb4f;
+  --color-on-sun: #161b24;
+
+  --color-success: #6cc79d;
+  --color-success-soft: color-mix(in oklab, var(--color-success) 14%, var(--color-surface));
+  --color-warning: #e2ad5a;
+  --color-warning-soft: color-mix(in oklab, var(--color-warning) 14%, var(--color-surface));
+  --color-danger: #ee8f84;
+  --color-danger-soft: color-mix(in oklab, var(--color-danger) 14%, var(--color-surface));
+
+  --shadow-float: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.3);
+}
+:root[data-mode="dark"][data-accent="lagoon"]   { --color-primary: #67c2b9; }
+:root[data-mode="dark"][data-accent="fern"]     { --color-primary: #92c39b; }
+:root[data-mode="dark"][data-accent="ube"]      { --color-primary: #bba7e8; }
+:root[data-mode="dark"][data-accent="rosewood"] { --color-primary: #e9a2b2; }
+:root[data-mode="dark"][data-accent="graphite"] { --color-primary: #aab6c8; }
+
+/* Smooth hand-off when the theme changes (only the properties that carry color) */
+:root.theme-transition, :root.theme-transition * {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, fill 200ms ease !important;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Buttons — use on <button> or <a> */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 h-10 px-4 rounded-control
+      text-sm font-semibold transition-colors disabled:opacity-50 disabled:pointer-events-none
+      cursor-pointer select-none whitespace-nowrap;
+  }
+  .btn-sm { @apply h-8 px-3 text-[13px]; }
+  .btn-lg { @apply h-12 px-5 text-base; }
+  .btn-primary { @apply bg-primary text-on-primary hover:bg-primary-hover; }
+  .btn-secondary { @apply bg-surface text-ink border border-line hover:bg-sunken; }
+  .btn-ghost { @apply text-ink-soft hover:bg-sunken; }
+  .btn-danger { @apply bg-danger text-on-primary hover:brightness-95; }
+
+  /* Form controls */
+  .field-label { @apply block text-sm font-medium text-ink mb-1.5; }
+  .field-input {
+    @apply w-full h-11 px-3.5 rounded-control bg-surface border border-line text-ink
+      placeholder:text-faint transition-colors
+      focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/15;
+  }
+  .field-input.is-invalid { @apply border-danger focus:ring-danger/15; }
+  .field-hint { @apply mt-1.5 text-[13px] text-muted; }
+  .field-error { @apply mt-1.5 text-[13px] text-danger; }
+
+  /* Skeleton loading placeholder: a soft sweep of light across a grey shape */
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-sunken) 0%, var(--color-skeleton-hi) 45%, var(--color-sunken) 90%);
+    background-size: 220% 100%;
+    animation: skeleton-sweep 1.4s ease-in-out infinite;
+  }
+  .bg-shell .skeleton, .skeleton-dark {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.16) 45%, rgb(255 255 255 / 0.08) 90%);
+    background-size: 220% 100%;
+  }
+  @keyframes skeleton-sweep {
+    from { background-position: 120% 0; }
+    to { background-position: -120% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none !important; }
+  }
+
+  /* Numbers line up in tables and KPIs */
+  .tnum { font-variant-numeric: tabular-nums; }
+}

@@ -1,0 +1,228 @@
+<div class="mx-auto max-w-7xl space-y-6">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-display text-h1 font-semibold">Orders</h1>
+      <p class="mt-1 text-muted">
+        @if (data.error()) { Couldn’t load orders } @else if (noOrdersYet()) { Your first order will show up here } @else if (counts(); as c) { <span class="tnum">{{ c.Unfulfilled }}</span> waiting to ship } @else { <ui-skeleton width="9rem" class="inline-block align-middle" /> }
+      </p>
+    </div>
+    <div class="flex gap-2">
+      <button type="button" class="btn btn-secondary" (click)="data.reload()" [disabled]="data.isLoading()">
+        <ui-icon name="refresh" [size]="18" [class.animate-spin]="data.isLoading()" /> Refresh
+      </button>
+      <button type="button" class="btn btn-secondary" (click)="exportSelected()">
+        <ui-icon name="download" [size]="18" /> Export
+      </button>
+    </div>
+  </div>
+
+  <div class="rounded-card border border-line bg-surface">
+    @if (!noOrdersYet() && !data.error()) {
+    <!-- Status tabs: scroll sideways on phones -->
+    <div class="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2 [scrollbar-width:none]" role="tablist" aria-label="Order status">
+      @for (t of tabs; track t) {
+        <button type="button" role="tab" [attr.aria-selected]="status() === t" (click)="setStatus(t)"
+          class="relative flex shrink-0 items-center gap-2 px-3 pb-3 pt-2 text-sm font-semibold cursor-pointer"
+          [class]="status() === t ? 'text-ink' : 'text-muted hover:text-ink'">
+          {{ t }}
+          <span class="rounded-full px-1.5 text-xs leading-5 tnum" [class]="status() === t ? 'bg-ink text-canvas' : 'bg-sunken text-muted'">
+            {{ counts()?.[t] ?? '–' }}
+          </span>
+          @if (status() === t) { <span class="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary"></span> }
+        </button>
+      }
+    </div>
+
+    <!-- Toolbar, or bulk-action bar when rows are selected -->
+    @if (selected().size) {
+      <div class="flex flex-wrap items-center gap-2 bg-shell px-4 py-3 text-white">
+        <span class="mr-auto text-sm font-semibold tnum">{{ selected().size }} selected</span>
+        <button type="button" class="btn btn-sm bg-sun text-on-sun hover:brightness-95" (click)="shipSelected()">
+          <ui-icon name="truck" [size]="16" /> Mark shipped
+        </button>
+        <button type="button" class="btn btn-sm text-white hover:bg-white/10" (click)="exportSelected()">Export</button>
+        <button type="button" class="btn btn-sm text-white/70 hover:bg-white/10" (click)="clearSelection()">Clear</button>
+      </div>
+    } @else {
+      <div class="flex flex-wrap items-center gap-3 px-4 py-3">
+        <label class="relative flex-1 min-w-[12rem] max-w-sm">
+          <span class="sr-only">Search orders</span>
+          <ui-icon name="search" [size]="18" class="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+          <input type="search" class="field-input h-10 pl-10" placeholder="Order number, name or email"
+            [value]="searchText()" (input)="onSearch($any($event.target).value)" />
+        </label>
+      </div>
+    }
+    }
+
+    @if (data.error()) {
+      <!-- Error state: request failed -->
+      <ui-empty-state tone="danger" icon="x-circle" title="Orders didn’t load"
+        message="The server didn’t respond. Your orders are safe. Check your connection, then try again.">
+        <button type="button" class="btn btn-primary" (click)="data.reload()"><ui-icon name="refresh" [size]="18" /> Try again</button>
+        @if (demo() !== 'normal') { <a routerLink="/orders" class="btn btn-secondary">Exit preview</a> }
+      </ui-empty-state>
+    } @else if (!data.isLoading() && noOrdersYet()) {
+      <!-- Zero content: the store has never had an order -->
+      <ui-empty-state icon="bag" title="No orders yet"
+        message="When customers buy from your store, their orders show up here. Share your store link to get the first one.">
+        <button type="button" class="btn btn-primary" (click)="copyStoreLink()">Copy store link</button>
+        @if (demo() !== 'normal') { <a routerLink="/orders" class="btn btn-secondary">Exit preview</a> }
+      </ui-empty-state>
+    } @else if (!data.isLoading() && total() === 0 && search()) {
+      <!-- Zero results: search matched nothing -->
+      <ui-empty-state class="border-t border-line" tone="neutral" icon="search" [title]="'No orders match “' + search() + '”'"
+        message="Check the spelling, or search by order number like 1042.">
+        <button type="button" class="btn btn-secondary" (click)="clearFilters()">Clear search</button>
+      </ui-empty-state>
+    } @else if (!data.isLoading() && total() === 0) {
+      <!-- Zero results in one status tab -->
+      <ui-empty-state class="border-t border-line" tone="neutral" icon="check-circle"
+        [title]="emptyTab[status()].title" [message]="emptyTab[status()].message">
+        <button type="button" class="btn btn-secondary" (click)="setStatus('All')">Show all orders</button>
+      </ui-empty-state>
+    } @else {
+      <div [attr.aria-busy]="data.isLoading()">
+        @if (data.isLoading()) { <span class="sr-only" role="status">Loading orders</span> }
+
+        <!-- ============ Phones: card list ============ -->
+        <div class="md:hidden border-t border-line">
+          @if (data.isLoading()) {
+            <ui-list-skeleton [rows]="6" inset />
+          } @else {
+            <ul class="divide-y divide-line">
+              @for (o of rows(); track o.id) {
+                <li class="flex gap-3 px-4 py-4" [class.bg-primary-soft]="selected().has(o.id)">
+                  <input type="checkbox" class="mt-1 size-4 rounded accent-primary" [checked]="selected().has(o.id)"
+                    (change)="toggle(o.id)" [attr.aria-label]="'Select order ' + o.number" />
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-baseline justify-between gap-3">
+                      <p class="font-semibold tnum">{{ o.number }}</p>
+                      <p class="font-semibold tnum">{{ peso(o.total) }}</p>
+                    </div>
+                    <p class="mt-0.5 truncate text-sm">{{ o.customer }}</p>
+                    <p class="text-xs text-muted">{{ when(o.date) }}, {{ o.items }} {{ o.items === 1 ? 'item' : 'items' }}</p>
+                    <div class="mt-2.5 flex flex-wrap gap-1.5">
+                      <ui-badge [tone]="payTone(o.payment)" dot>{{ o.payment }}</ui-badge>
+                      <ui-badge [tone]="fulTone(o.fulfillment)" dot>{{ o.fulfillment }}</ui-badge>
+                    </div>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <!-- ============ Tablet & desktop: table ============ -->
+        <div class="hidden md:block overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-xs text-muted [&>th]:sticky [&>th]:top-16 [&>th]:z-10 [&>th]:bg-canvas [&>th]:border-y [&>th]:border-line">
+                <th class="w-12 pl-4 py-2.5">
+                  <input type="checkbox" class="size-4 rounded accent-primary align-middle" aria-label="Select all on this page"
+                    [checked]="allOnPage()" [indeterminate]="someOnPage()" [disabled]="data.isLoading()" (change)="toggleAll()" />
+                </th>
+                <th class="px-3 py-2.5 font-medium" [attr.aria-sort]="ariaSort('number')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-ink cursor-pointer" (click)="sortBy('number')">
+                    Order <ui-icon [name]="sort() === 'number' ? (dir() === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'" [size]="14" />
+                  </button>
+                </th>
+                <th class="hidden xl:table-cell px-3 py-2.5 font-medium" [attr.aria-sort]="ariaSort('date')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-ink cursor-pointer" (click)="sortBy('date')">
+                    Date <ui-icon [name]="sort() === 'date' ? (dir() === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'" [size]="14" />
+                  </button>
+                </th>
+                <th class="px-3 py-2.5 font-medium" [attr.aria-sort]="ariaSort('customer')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-ink cursor-pointer" (click)="sortBy('customer')">
+                    Customer <ui-icon [name]="sort() === 'customer' ? (dir() === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'" [size]="14" />
+                  </button>
+                </th>
+                <th class="hidden 2xl:table-cell px-3 py-2.5 font-medium">Channel</th>
+                <th class="hidden xl:table-cell px-3 py-2.5 font-medium text-right" [attr.aria-sort]="ariaSort('items')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-ink cursor-pointer" (click)="sortBy('items')">
+                    Items <ui-icon [name]="sort() === 'items' ? (dir() === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'" [size]="14" />
+                  </button>
+                </th>
+                <th class="px-3 py-2.5 font-medium">Payment</th>
+                <th class="px-3 py-2.5 font-medium">Fulfillment</th>
+                <th class="px-3 py-2.5 font-medium text-right" [attr.aria-sort]="ariaSort('total')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-ink cursor-pointer" (click)="sortBy('total')">
+                    Total <ui-icon [name]="sort() === 'total' ? (dir() === 'asc' ? 'chevron-up' : 'chevron-down') : 'sort'" [size]="14" />
+                  </button>
+                </th>
+                <th class="hidden xl:table-cell pr-4 py-2.5"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-line">
+              @if (data.isLoading()) {
+                <!-- Skeleton rows match the real row's shape so nothing jumps -->
+                @for (r of skeletonRows(); track r) {
+                  <tr aria-hidden="true">
+                    <td class="pl-4 py-4"><ui-skeleton width="1rem" height="1rem" /></td>
+                    <td class="px-3 py-4"><ui-skeleton width="3.2rem" /></td>
+                    <td class="hidden xl:table-cell px-3 py-4"><ui-skeleton width="6.5rem" /></td>
+                    <td class="px-3 py-3">
+                      <div class="flex items-center gap-3">
+                        <ui-skeleton shape="circle" [size]="32" />
+                        <div class="flex-1 space-y-1.5"><ui-skeleton [width]="r % 2 ? '7rem' : '8.5rem'" /><ui-skeleton class="hidden xl:block" width="9rem" height="0.6rem" /></div>
+                      </div>
+                    </td>
+                    <td class="hidden 2xl:table-cell px-3 py-4"><ui-skeleton width="5rem" /></td>
+                    <td class="hidden xl:table-cell px-3 py-4"><ui-skeleton width="1rem" class="ml-auto" /></td>
+                    <td class="px-3 py-4"><ui-skeleton width="3.75rem" height="1.5rem" class="!rounded-full" /></td>
+                    <td class="px-3 py-4"><ui-skeleton width="5.25rem" height="1.5rem" class="!rounded-full" /></td>
+                    <td class="px-3 py-4"><ui-skeleton width="4rem" class="ml-auto" /></td>
+                    <td class="hidden xl:table-cell pr-4 py-4"></td>
+                  </tr>
+                }
+              } @else {
+                @for (o of rows(); track o.id) {
+                  <tr class="hover:bg-canvas" [class.!bg-primary-soft]="selected().has(o.id)">
+                    <td class="pl-4 py-3">
+                      <input type="checkbox" class="size-4 rounded accent-primary align-middle" [checked]="selected().has(o.id)"
+                        (change)="toggle(o.id)" [attr.aria-label]="'Select order ' + o.number" />
+                    </td>
+                    <td class="px-3 py-3">
+                      <p class="font-semibold tnum">{{ o.number }}</p>
+                      <p class="xl:hidden text-xs text-muted whitespace-nowrap">{{ when(o.date) }}</p>
+                    </td>
+                    <td class="hidden xl:table-cell px-3 py-3 whitespace-nowrap text-ink-soft">{{ when(o.date) }}</td>
+                    <td class="px-3 py-2.5">
+                      <div class="flex items-center gap-3">
+                        <ui-avatar [name]="o.customer" size="sm" />
+                        <div class="min-w-0">
+                          <p class="font-medium whitespace-nowrap">{{ o.customer }}</p>
+                          <p class="hidden xl:block text-xs text-muted">{{ o.email }}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="hidden 2xl:table-cell px-3 py-3 whitespace-nowrap text-ink-soft">{{ o.channel }}</td>
+                    <td class="hidden xl:table-cell px-3 py-3 text-right tnum">{{ o.items }}</td>
+                    <td class="px-3 py-3"><ui-badge [tone]="payTone(o.payment)" dot>{{ o.payment }}</ui-badge></td>
+                    <td class="px-3 py-3"><ui-badge [tone]="fulTone(o.fulfillment)" dot>{{ o.fulfillment }}</ui-badge></td>
+                    <td class="px-3 py-3 text-right font-semibold tnum whitespace-nowrap">{{ peso(o.total) }}</td>
+                    <td class="hidden xl:table-cell pr-4 py-3 text-right">
+                      @if (o.fulfillment === 'Unfulfilled' && o.payment === 'Paid') {
+                        <button type="button" class="btn btn-ghost btn-sm" (click)="shipOne(o)">
+                          <ui-icon name="truck" [size]="16" /> Ship
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      @if (loaded()) {
+        <ui-pagination class="border-t border-line px-4 py-3" [total]="total()" [(page)]="page" [(pageSize)]="pageSize" />
+      } @else {
+        <div class="flex items-center justify-between border-t border-line px-4 py-4" aria-hidden="true">
+          <ui-skeleton width="8rem" /><ui-skeleton width="10rem" height="2rem" />
+        </div>
+      }
+    }
+  </div>
+</div>

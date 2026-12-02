@@ -1,0 +1,183 @@
+<div class="min-h-dvh lg:pl-64">
+  <!-- Mobile backdrop -->
+  @if (navOpen()) {
+    <div class="fixed inset-0 z-30 bg-shell/50 lg:hidden" (click)="navOpen.set(false)"></div>
+  }
+
+  <!-- Sidebar -->
+  <aside
+    class="fixed inset-y-0 left-0 z-40 w-64 flex flex-col bg-shell text-white transition-transform duration-200 lg:translate-x-0"
+    [class.-translate-x-full]="!navOpen()" aria-label="Main navigation">
+    <div class="flex h-16 items-center justify-between px-5">
+      <app-logo />
+      <button type="button" class="lg:hidden h-9 w-9 grid place-items-center rounded-md hover:bg-white/10 cursor-pointer"
+        aria-label="Close menu" (click)="navOpen.set(false)">
+        <ui-icon name="x" />
+      </button>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto px-3 py-4">
+      <p class="px-3 pb-2 text-xs font-medium text-white/45">Store</p>
+      <ng-container *ngTemplateOutlet="links; context: { $implicit: main }" />
+      <p class="px-3 pt-6 pb-2 text-xs font-medium text-white/45">System</p>
+      <ng-container *ngTemplateOutlet="links; context: { $implicit: system }" />
+    </nav>
+
+    <ng-template #links let-items>
+      <ul class="space-y-0.5">
+        @for (item of items; track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="!bg-white/10 !text-white [&>span.bar]:opacity-100"
+              (click)="navOpen.set(false)"
+              class="group relative flex items-center gap-3 h-10 px-3 rounded-control text-sm font-medium text-white/70 hover:bg-white/5 hover:text-white">
+              <span class="bar absolute -left-3 top-2 bottom-2 w-1 rounded-r bg-sun opacity-0"></span>
+              <ui-icon [name]="item.icon" [size]="18" />
+              <span class="flex-1">{{ item.label }}</span>
+              @if (item.count) {
+                <span class="rounded-full bg-sun px-2 text-[11px] font-bold leading-5 text-on-sun tnum">{{ item.count }}</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </ng-template>
+
+    <div class="m-3 rounded-control bg-white/5 p-4">
+      <p class="text-sm font-semibold">Holiday sale starts Dec 12</p>
+      <p class="mt-1 text-[13px] text-white/60">Set discounts before Dec 10 so they go live on time.</p>
+      <a routerLink="/products" class="mt-3 inline-block text-[13px] font-semibold text-sun hover:underline">Set up discounts</a>
+    </div>
+  </aside>
+
+  <!-- Top bar -->
+  <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-canvas px-4 sm:px-6">
+    <button type="button" class="lg:hidden h-10 w-10 -ml-2 grid place-items-center rounded-control hover:bg-sunken cursor-pointer"
+      aria-label="Open menu" (click)="navOpen.set(true)">
+      <ui-icon name="menu" />
+    </button>
+
+    <label class="relative hidden sm:block flex-1 max-w-md">
+      <span class="sr-only">Search</span>
+      <ui-icon name="search" [size]="18" class="absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+      <input type="search" placeholder="Search orders, products, customers" class="field-input h-10 pl-10 bg-surface" />
+    </label>
+    <div class="flex-1 sm:hidden"><app-logo [size]="28" /></div>
+
+    <div class="ml-auto flex items-center gap-1">
+      <!-- Theme picker -->
+      <div class="relative" #themeMenu>
+        <button type="button" class="h-10 w-10 grid place-items-center rounded-control hover:bg-sunken cursor-pointer"
+          [class.bg-sunken]="themeOpen()" aria-label="Theme and appearance" aria-haspopup="true" [attr.aria-expanded]="themeOpen()"
+          (click)="themeOpen.set(!themeOpen()); bellOpen.set(false); userOpen.set(false)">
+          <ui-icon name="palette" />
+        </button>
+        @if (themeOpen()) {
+          <div class="fixed inset-0 top-16 z-30 bg-shell/40 sm:hidden" (click)="themeOpen.set(false)" aria-hidden="true"></div>
+          <div role="dialog" aria-label="Theme and appearance"
+            class="animate-toast-in fixed inset-x-2 top-[4.25rem] z-40 max-h-[calc(100dvh-5rem)] overflow-y-auto
+              sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-80
+              rounded-card border border-line bg-surface p-4 shadow-float">
+            <div class="mb-4 flex items-center justify-between">
+              <p class="font-semibold">Theme</p>
+              <button type="button" class="sm:hidden -mr-1 h-9 w-9 grid place-items-center rounded-md text-muted hover:bg-sunken cursor-pointer"
+                aria-label="Close theme menu" (click)="themeOpen.set(false)"><ui-icon name="x" [size]="18" /></button>
+            </div>
+            <app-theme-controls />
+            <a routerLink="/settings" (click)="themeOpen.set(false)"
+              class="mt-4 block border-t border-line pt-3 text-center text-sm font-semibold text-primary hover:underline">More appearance settings</a>
+          </div>
+        }
+      </div>
+
+      <!-- Notifications dropdown -->
+      <div class="relative" #bell>
+        <button type="button" class="relative h-10 w-10 grid place-items-center rounded-control hover:bg-sunken cursor-pointer"
+          [attr.aria-expanded]="bellOpen()" aria-haspopup="true"
+          [attr.aria-label]="'Notifications, ' + feed.unread() + ' unread'"
+          (click)="bellOpen.set(!bellOpen()); userOpen.set(false); themeOpen.set(false)">
+          <ui-icon name="bell" />
+          @if (feed.unread()) {
+            <span class="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 rounded-full bg-danger text-[10px] font-bold leading-4 text-white ring-2 ring-canvas tnum">{{ feed.unread() }}</span>
+          }
+        </button>
+
+        @if (bellOpen()) {
+          <!-- Phones: dim the page behind the panel; tap it to close -->
+          <div class="fixed inset-0 top-16 z-30 bg-shell/40 sm:hidden" (click)="bellOpen.set(false)" aria-hidden="true"></div>
+
+          <!-- Phones: full-width panel pinned under the top bar. sm and up: dropdown aligned to the bell. -->
+          <div role="dialog" aria-label="Notifications"
+            class="animate-toast-in fixed inset-x-2 top-[4.25rem] z-40 flex max-h-[calc(100dvh-5rem)] flex-col
+              sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-2 sm:w-[22rem] sm:max-h-[32rem]
+              rounded-card border border-line bg-surface shadow-float overflow-hidden">
+            <div class="flex shrink-0 items-center justify-between gap-3 px-4 py-3 border-b border-line">
+              <p class="font-semibold">
+                Notifications
+                @if (feed.unread()) { <span class="ml-1 text-sm font-medium text-muted tnum">{{ feed.unread() }} new</span> }
+              </p>
+              <div class="flex items-center gap-1">
+                <button type="button" class="h-9 px-2 rounded-md text-[13px] font-semibold text-primary hover:bg-primary-soft disabled:text-faint disabled:bg-transparent cursor-pointer"
+                  [disabled]="!feed.unread()" (click)="feed.markAllRead()">Mark all as read</button>
+                <button type="button" class="sm:hidden -mr-1 h-9 w-9 grid place-items-center rounded-md text-muted hover:bg-sunken cursor-pointer"
+                  aria-label="Close notifications" (click)="bellOpen.set(false)">
+                  <ui-icon name="x" [size]="18" />
+                </button>
+              </div>
+            </div>
+            <ul class="min-h-0 flex-1 overflow-y-auto overscroll-contain divide-y divide-line">
+              @for (n of feed.items(); track n.id) {
+                <li>
+                  <button type="button" class="w-full flex gap-3 px-4 py-3 text-left hover:bg-canvas cursor-pointer" (click)="feed.markRead(n.id)">
+                    <span class="mt-0.5 h-9 w-9 shrink-0 grid place-items-center rounded-full"
+                      [class]="n.read ? 'bg-sunken text-muted' : 'bg-primary-soft text-primary'">
+                      <ui-icon [name]="n.icon" [size]="18" />
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-sm" [class.font-semibold]="!n.read">{{ n.title }}</span>
+                      <span class="block text-[13px] text-muted">{{ n.body }}</span>
+                      <span class="block mt-1 text-xs text-faint">{{ n.time }}</span>
+                    </span>
+                    @if (!n.read) { <span class="mt-2 size-2 shrink-0 rounded-full bg-primary" aria-label="Unread"></span> }
+                  </button>
+                </li>
+              }
+            </ul>
+            <a routerLink="/ui-kit" fragment="notifications" (click)="bellOpen.set(false)"
+              class="block shrink-0 px-4 py-3.5 text-center text-sm font-semibold text-primary border-t border-line hover:bg-canvas">See all notifications</a>
+          </div>
+        }
+      </div>
+
+      <!-- User menu -->
+      <div class="relative" #userMenu>
+        <button type="button" class="flex items-center gap-2.5 h-10 pl-1 pr-2 rounded-control hover:bg-sunken cursor-pointer"
+          [attr.aria-expanded]="userOpen()" aria-haspopup="true" (click)="userOpen.set(!userOpen()); bellOpen.set(false); themeOpen.set(false)">
+          <ui-avatar [name]="auth.user()?.name ?? 'Guest'" size="sm" />
+          <span class="hidden md:block text-left leading-tight">
+            <span class="block text-sm font-semibold">{{ auth.user()?.name }}</span>
+            <span class="block text-xs text-muted">{{ auth.user()?.role }}</span>
+          </span>
+        </button>
+        @if (userOpen()) {
+          <div class="animate-toast-in absolute right-0 mt-2 w-60 rounded-card border border-line bg-surface p-1.5 shadow-float">
+            <div class="px-3 py-2">
+              <p class="text-sm font-semibold">{{ auth.user()?.name }}</p>
+              <p class="text-[13px] text-muted truncate">{{ auth.user()?.email }}</p>
+            </div>
+            <hr class="my-1 border-line" />
+            <a routerLink="/settings" (click)="userOpen.set(false)" class="flex items-center gap-2.5 px-3 h-9 rounded-md text-sm hover:bg-canvas">
+              <ui-icon name="settings" [size]="16" /> Settings
+            </a>
+            <button type="button" (click)="signOut()" class="w-full flex items-center gap-2.5 px-3 h-9 rounded-md text-sm text-danger hover:bg-danger-soft cursor-pointer">
+              <ui-icon name="logout" [size]="16" /> Sign out
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </header>
+
+  <main class="px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+    <router-outlet />
+  </main>
+</div>

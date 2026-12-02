@@ -1,0 +1,335 @@
+<div class="mx-auto max-w-7xl lg:grid lg:grid-cols-[180px_1fr] lg:gap-10">
+  <!-- In-page navigation -->
+  <nav class="hidden lg:block" aria-label="UI kit sections">
+    <ul class="sticky top-24 space-y-0.5 text-sm">
+      @for (s of sections; track s.id) {
+        <li><a [href]="'#' + s.id" (click)="$event.preventDefault(); jump(s.id)"
+          class="block rounded-md px-3 py-1.5 text-muted hover:bg-sunken hover:text-ink">{{ s.label }}</a></li>
+      }
+    </ul>
+  </nav>
+
+  <div class="min-w-0 space-y-14">
+    <header>
+      <h1 class="font-display text-h1 font-semibold">UI kit</h1>
+      <p class="mt-2 max-w-2xl text-muted">Every building block used in the admin. Tokens live in <code class="rounded bg-sunken px-1.5 py-0.5 text-[13px]">styles.css</code> and components in <code class="rounded bg-sunken px-1.5 py-0.5 text-[13px]">shared/ui</code>.</p>
+    </header>
+
+    <!-- Typography -->
+    <section id="typography" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Typography</h2>
+      <p class="mt-1 text-muted">Bricolage Grotesque for headings and figures, Instrument Sans for everything else. 1.25 scale from a 16px base.</p>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        <ui-card variant="sunken">
+          <p class="font-display text-[88px] leading-none font-semibold">Aa</p>
+          <p class="mt-4 font-semibold">Bricolage Grotesque</p>
+          <p class="text-sm text-muted">Display, headings, KPI numbers. Weights 500–700.</p>
+        </ui-card>
+        <ui-card variant="sunken">
+          <p class="font-sans text-[88px] leading-none font-medium">Aa</p>
+          <p class="mt-4 font-semibold">Instrument Sans</p>
+          <p class="text-sm text-muted">Body, labels, tables, buttons. Weights 400–600.</p>
+        </ui-card>
+      </div>
+      <ui-card class="mt-4" [padded]="false">
+        <ul class="divide-y divide-line">
+          @for (t of typeScale; track t.token) {
+            <li class="grid gap-1 px-5 py-4 sm:grid-cols-[150px_1fr] sm:items-baseline sm:gap-6">
+              <div class="text-xs text-muted">
+                <code class="font-semibold text-ink-soft">{{ t.token }}</code>
+                <span class="ml-2 tnum">{{ t.size }}</span>
+              </div>
+              <p [class]="t.cls" class="truncate">{{ t.sample }}</p>
+            </li>
+          }
+        </ul>
+      </ui-card>
+    </section>
+
+    <!-- Color -->
+    <section id="color" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Color</h2>
+      <p class="mt-1 text-muted">Swatches show the active theme. Switch themes from the palette button in the top bar. Status colors are reserved for meaning and always ship with an icon or label.</p>
+      <div class="mt-6 grid gap-6 sm:grid-cols-2">
+        @for (g of colors; track g.group) {
+          <div>
+            <h3 class="text-sm font-semibold font-sans tracking-normal">{{ g.group }}</h3>
+            <div class="mt-3 grid grid-cols-2 gap-3">
+              @for (c of g.items; track c) {
+                <div class="overflow-hidden rounded-control border border-line bg-surface">
+                  <div class="h-14 border-b border-line" [style.background]="'var(--color-' + c + ')'"></div>
+                  <div class="px-3 py-2">
+                    <p class="text-sm font-medium">{{ c }}</p>
+                    <p class="text-xs text-muted">--color-{{ c }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Buttons -->
+    <section id="buttons" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Buttons</h2>
+      <p class="mt-1 text-muted">Classes: <code class="text-[13px]">btn</code> plus a variant and optional size. Label says what happens.</p>
+      <ui-card class="mt-6">
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" class="btn btn-primary">Save changes</button>
+          <button type="button" class="btn btn-secondary">Cancel</button>
+          <button type="button" class="btn btn-ghost">Preview</button>
+          <button type="button" class="btn btn-danger">Delete product</button>
+          <button type="button" class="btn btn-primary" disabled>Publishing</button>
+        </div>
+        <div class="mt-5 flex flex-wrap items-center gap-3">
+          <button type="button" class="btn btn-primary btn-sm"><ui-icon name="plus" [size]="16" /> Small</button>
+          <button type="button" class="btn btn-primary"><ui-icon name="plus" [size]="18" /> Default</button>
+          <button type="button" class="btn btn-primary btn-lg"><ui-icon name="plus" [size]="20" /> Large</button>
+          <button type="button" class="btn btn-secondary w-10 px-0" aria-label="More options"><ui-icon name="more" /></button>
+        </div>
+      </ui-card>
+    </section>
+
+    <!-- Badges & avatars -->
+    <section id="badges" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Badges &amp; avatars</h2>
+      <ui-card class="mt-6">
+        <div class="flex flex-wrap gap-2">
+          <ui-badge>Draft</ui-badge>
+          <ui-badge tone="primary" dot>Shipped</ui-badge>
+          <ui-badge tone="success" dot>Paid</ui-badge>
+          <ui-badge tone="warning" dot>Pending</ui-badge>
+          <ui-badge tone="danger" dot>Refunded</ui-badge>
+        </div>
+        <div class="mt-6 flex flex-wrap items-center gap-4">
+          <ui-avatar name="Andrea Reyes" size="lg" />
+          <ui-avatar name="Miguel Santos" />
+          <ui-avatar name="Bea Lim" size="sm" />
+          <div class="flex -space-x-2">
+            @for (n of ['Carlo Mendoza', 'Joanna Cruz', 'Paolo Villanueva', 'Rina Tan']; track n) {
+              <ui-avatar [name]="n" size="sm" class="ring-2 ring-surface" />
+            }
+            <span class="inline-grid size-8 place-items-center rounded-full bg-sunken text-xs font-semibold text-muted ring-2 ring-surface">+8</span>
+          </div>
+        </div>
+      </ui-card>
+    </section>
+
+    <!-- Cards -->
+    <section id="cards" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Cards</h2>
+      <p class="mt-1 text-muted">Three variants. Use <code class="text-[13px]">ink</code> once per page at most, for the thing that matters most.</p>
+      <div class="mt-6 grid gap-4 md:grid-cols-3">
+        <ui-card title="Surface" subtitle="Default container">
+          <button card-actions type="button" class="btn btn-ghost btn-sm w-8 px-0" aria-label="More"><ui-icon name="more" [size]="18" /></button>
+          <p class="text-sm text-ink-soft">Header with title, subtitle and an actions slot. Body is padded by default.</p>
+          <div card-footer class="border-t border-line bg-canvas px-5 py-3 text-sm">
+            <a href="#" class="font-semibold text-primary hover:underline" (click)="$event.preventDefault()">Footer link</a>
+          </div>
+        </ui-card>
+        <ui-card variant="sunken" title="Sunken" subtitle="Grouped or secondary">
+          <p class="text-sm text-ink-soft">Use for side panels, previews, or to group a set of fields.</p>
+        </ui-card>
+        <ui-card variant="ink" title="Ink" subtitle="One highlight per page">
+          <p class="text-sm text-white/70">For a goal, a plan upgrade, or the single number someone should act on.</p>
+          <button type="button" class="btn mt-4 bg-sun text-on-sun hover:brightness-95">Upgrade plan</button>
+        </ui-card>
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <ui-stat-card label="Stat card" value="₱1.28M" [delta]="12.1" period="vs November" [trend]="[3, 4, 3.5, 5, 4.8, 6, 7]" />
+        <ui-stat-card label="Inverted stat card" value="1.4%" [delta]="-0.6" period="lower is better" [invert]="true" [trend]="[5, 4.5, 4.8, 3.9, 3.2, 2.8, 2.1]" />
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section id="notifications" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Notifications</h2>
+      <p class="mt-1 text-muted">Three kinds: inline alerts in the page, toasts for results of an action, and the bell feed for things that happened while you were away.</p>
+
+      <h3 class="mt-8 font-sans text-base font-semibold tracking-normal">Inline alerts</h3>
+      <div class="mt-3 grid gap-3">
+        <ui-alert tone="info" title="Holiday shipping cut-off is Dec 20">Orders after that date ship on Dec 27.</ui-alert>
+        <ui-alert tone="success" title="Store is live" dismissible>Customers can now find you at alonstore.ph.</ui-alert>
+        <ui-alert tone="warning" title="Payment method expires this month" dismissible>
+          Update your card before Dec 31 so payouts keep going through.
+          <button alert-actions type="button" class="btn btn-secondary btn-sm">Update card</button>
+        </ui-alert>
+        <ui-alert tone="danger" title="3 orders couldn’t be charged">The customers’ cards were declined. We emailed them a payment link.</ui-alert>
+      </div>
+
+      <h3 class="mt-8 font-sans text-base font-semibold tracking-normal">Toasts</h3>
+      <p class="mt-1 text-sm text-muted">Tap to trigger. They stack bottom-right and close after 5 seconds.</p>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button type="button" class="btn btn-secondary" (click)="fire('success')"><ui-icon name="check-circle" [size]="18" class="text-success" /> Success</button>
+        <button type="button" class="btn btn-secondary" (click)="fire('info')"><ui-icon name="info" [size]="18" class="text-primary" /> Info</button>
+        <button type="button" class="btn btn-secondary" (click)="fire('warning')"><ui-icon name="alert" [size]="18" class="text-warning" /> Warning</button>
+        <button type="button" class="btn btn-secondary" (click)="fire('danger')"><ui-icon name="x-circle" [size]="18" class="text-danger" /> Error</button>
+        <button type="button" class="btn btn-secondary" (click)="fireUndo()">With undo</button>
+      </div>
+
+      <h3 class="mt-8 font-sans text-base font-semibold tracking-normal">Feed items</h3>
+      <p class="mt-1 text-sm text-muted">The rows used in the bell menu. Unread items get a tinted icon, bold title and a dot.</p>
+      <ui-card class="mt-3 max-w-md" [padded]="false">
+        <ul class="divide-y divide-line">
+          @for (n of feedPreview; track n.title) {
+            <li class="flex gap-3 px-4 py-3">
+              <span class="mt-0.5 h-9 w-9 shrink-0 grid place-items-center rounded-full"
+                [class]="n.read ? 'bg-sunken text-muted' : 'bg-primary-soft text-primary'">
+                <ui-icon [name]="n.icon" [size]="18" />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block text-sm" [class.font-semibold]="!n.read">{{ n.title }}</span>
+                <span class="block text-[13px] text-muted">{{ n.body }}</span>
+                <span class="mt-1 block text-xs text-faint">{{ n.time }}</span>
+              </span>
+              @if (!n.read) { <span class="mt-2 size-2 shrink-0 rounded-full bg-primary"></span> }
+            </li>
+          }
+        </ul>
+      </ui-card>
+    </section>
+
+    <!-- Forms -->
+    <section id="forms" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Form fields</h2>
+      <ui-card class="mt-6">
+        <div class="grid gap-5 md:grid-cols-2">
+          <div>
+            <label class="field-label" for="k-name">Product name</label>
+            <input id="k-name" class="field-input" value="Abaca table runner" />
+            <p class="field-hint">Shown on your storefront and receipts.</p>
+          </div>
+          <div>
+            <label class="field-label" for="k-price">Price</label>
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted">₱</span>
+              <input id="k-price" class="field-input pl-8 tnum" value="1,450" inputmode="decimal" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="k-sku">SKU</label>
+            <input id="k-sku" class="field-input is-invalid" value="ABC-12" aria-invalid="true" />
+            <p class="field-error">SKU ABC-12 is already used by Capiz shell lamp.</p>
+          </div>
+          <div>
+            <label class="field-label" for="k-cat">Category</label>
+            <div class="relative">
+              <select id="k-cat" class="field-input appearance-none pr-10">
+                <option>Home &amp; living</option>
+                <option>Bags</option>
+                <option>Lighting</option>
+              </select>
+              <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-muted" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+          <div class="md:col-span-2">
+            <label class="field-label" for="k-desc">Description</label>
+            <textarea id="k-desc" rows="3" class="field-input h-auto py-2.5">Hand-woven in Bicol from natural abaca fiber.</textarea>
+          </div>
+          <fieldset class="md:col-span-2 flex flex-wrap gap-x-8 gap-y-3">
+            <legend class="field-label">Visibility</legend>
+            <label class="flex items-center gap-2.5 text-sm cursor-pointer"><input type="radio" name="vis" checked class="size-4 accent-primary" /> Published</label>
+            <label class="flex items-center gap-2.5 text-sm cursor-pointer"><input type="radio" name="vis" class="size-4 accent-primary" /> Hidden</label>
+            <label class="flex items-center gap-2.5 text-sm cursor-pointer"><input type="checkbox" checked class="size-4 rounded accent-primary" /> Track stock</label>
+          </fieldset>
+        </div>
+      </ui-card>
+    </section>
+
+    <!-- Skeletons -->
+    <section id="skeletons" class="scroll-mt-24">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="font-display text-h3 font-semibold">Loading skeletons</h2>
+          <p class="mt-1 text-muted">Same size and shape as the real content, so nothing jumps when data arrives.</p>
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="showReal.set(!showReal())">
+          {{ showReal() ? 'Show skeletons' : 'Show loaded content' }}
+        </button>
+      </div>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        @if (showReal()) {
+          <ui-stat-card label="Orders" value="1,046" [delta]="8.4" period="vs November" [trend]="[40, 44, 41, 52, 49, 57, 61, 60, 66, 72]" />
+        } @else { <ui-stat-card-skeleton /> }
+        <ui-card title="Primitives" subtitle="ui-skeleton">
+          <div class="flex items-center gap-4">
+            <ui-skeleton shape="circle" [size]="48" />
+            <div class="flex-1 space-y-2"><ui-skeleton width="70%" /><ui-skeleton width="45%" height="0.6rem" /></div>
+          </div>
+          <ui-skeleton class="mt-4" shape="block" height="4rem" />
+        </ui-card>
+        <ui-card title="List" subtitle="ui-list-skeleton" [padded]="false">
+          <ui-list-skeleton class="mt-2" [rows]="3" inset />
+        </ui-card>
+        <ui-card title="Chart" subtitle="ui-chart-skeleton">
+          <ui-chart-skeleton />
+        </ui-card>
+      </div>
+    </section>
+
+    <!-- Tables -->
+    <section id="tables" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Tables</h2>
+      <p class="mt-1 text-muted">The full data table lives on the Orders page: search, status tabs, sorting, row selection with bulk actions, pagination and a sticky header. Columns drop away as the screen narrows, and on phones each row becomes a card.</p>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <a routerLink="/orders" class="btn btn-primary"><ui-icon name="table" [size]="18" /> Open Orders table</a>
+        <a routerLink="/orders" [queryParams]="{ demo: 'empty' }" class="btn btn-secondary">Preview with no orders</a>
+        <a routerLink="/orders" [queryParams]="{ demo: 'error' }" class="btn btn-secondary">Preview a load error</a>
+      </div>
+      <div class="mt-6 grid gap-3 sm:grid-cols-3 text-sm">
+        @for (b of breakpoints; track b.name) {
+          <div class="rounded-control border border-line bg-surface p-4">
+            <p class="font-semibold">{{ b.name }}</p>
+            <p class="mt-1 text-muted">{{ b.shows }}</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Empty states -->
+    <section id="empty" class="scroll-mt-24">
+      <h2 class="font-display text-h3 font-semibold">Empty states</h2>
+      <p class="mt-1 text-muted">Say what’s missing and give the next step. Blue for “nothing yet”, grey for “nothing matched”, red for “couldn’t load”.</p>
+      <div class="mt-6 grid gap-4 lg:grid-cols-3">
+        <ui-card [padded]="false">
+          <ui-empty-state icon="box" title="No products yet" message="Add your first product to start taking orders.">
+            <button type="button" class="btn btn-primary"><ui-icon name="plus" [size]="18" /> Add product</button>
+          </ui-empty-state>
+        </ui-card>
+        <ui-card [padded]="false">
+          <ui-empty-state tone="neutral" icon="search" title="No orders match “bagz”" message="Check the spelling, or search by order number.">
+            <button type="button" class="btn btn-secondary">Clear search</button>
+          </ui-empty-state>
+        </ui-card>
+        <ui-card [padded]="false">
+          <ui-empty-state tone="danger" icon="x-circle" title="Orders didn’t load" message="The server didn’t respond. Try again.">
+            <button type="button" class="btn btn-primary"><ui-icon name="refresh" [size]="18" /> Try again</button>
+          </ui-empty-state>
+        </ui-card>
+      </div>
+      <p class="mt-6 text-sm font-semibold">Whole empty pages</p>
+      <div class="mt-2 flex flex-wrap gap-2">
+        <a routerLink="/products" class="btn btn-secondary btn-sm">Products</a>
+        <a routerLink="/customers" class="btn btn-secondary btn-sm">Customers</a>
+        <a routerLink="/reports" class="btn btn-secondary btn-sm">Reports</a>
+      </div>
+    </section>
+
+    <!-- Error pages -->
+    <section id="errors" class="scroll-mt-24 pb-8">
+      <h2 class="font-display text-h3 font-semibold">Error pages</h2>
+      <p class="mt-1 text-muted">Full-screen pages at <code class="text-[13px]">/error/:code</code>. Any unknown address shows the 404.</p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        @for (e of errors; track e.code) {
+          <a [routerLink]="e.link" class="group rounded-card border border-line bg-surface p-5 hover:border-primary">
+            <p class="font-display text-h2 font-bold tnum">{{ e.code }}</p>
+            <p class="mt-1 font-semibold">{{ e.name }}</p>
+            <p class="mt-1 text-sm text-muted">{{ e.when }}</p>
+            <p class="mt-3 text-sm font-semibold text-primary group-hover:underline">Open page</p>
+          </a>
+        }
+      </div>
+    </section>
+  </div>
+</div>

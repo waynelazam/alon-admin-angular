@@ -1,0 +1,87 @@
+<div class="min-h-dvh grid lg:grid-cols-[1.1fr_1fr] bg-surface">
+  <!-- Brand panel (hidden on small screens) -->
+  <section class="relative hidden lg:flex flex-col justify-between overflow-hidden bg-shell p-12 text-white">
+    <app-logo [size]="36" />
+
+    <!-- Constellation: decorative -->
+    <svg class="absolute inset-0 h-full w-full" viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="rgb(255 255 255 / 0.14)" stroke-width="1" fill="none">
+        <path d="M120 230 L260 170 L380 260 L470 190 M380 260 L420 400 L300 470 L180 420 L120 230" />
+      </g>
+      @for (s of stars; track $index) {
+        <path [attr.transform]="'translate(' + s[0] + ' ' + s[1] + ') scale(' + s[2] + ')'"
+          d="M0 -10c.9 5.4 4.6 9.1 10 10-5.4.9-9.1 4.6-10 10-.9-5.4-4.6-9.1-10-10 5.4-.9 9.1-4.6 10-10z"
+          [attr.fill]="s[2] > 1.2 ? 'var(--color-sun)' : 'rgb(255 255 255 / 0.55)'" />
+      }
+    </svg>
+
+    <div class="relative max-w-md">
+      <h1 class="font-display text-display font-semibold">Run your whole store from one screen.</h1>
+      <p class="mt-5 text-lg text-white/65">Orders, stock, customers and payouts, updated the moment they change.</p>
+    </div>
+  </section>
+
+  <!-- Form -->
+  <section class="flex items-center justify-center px-6 py-12 sm:px-12">
+    <div class="w-full max-w-sm">
+      <app-logo class="lg:hidden mb-10" />
+      <h2 class="font-display text-h2 font-semibold">Sign in</h2>
+      <p class="mt-2 text-muted">Use your work email to open the admin.</p>
+
+      @if (error()) {
+        <ui-alert tone="danger" title="Couldn’t sign you in" class="block mt-6">{{ error() }}</ui-alert>
+      }
+
+      <form class="mt-8 space-y-5" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div>
+          <label for="email" class="field-label">Email</label>
+          <input id="email" type="email" autocomplete="email" formControlName="email" class="field-input"
+            [class.is-invalid]="invalid('email')" [attr.aria-invalid]="invalid('email')" />
+          @if (invalid('email')) { <p class="field-error">Enter an email like name&#64;company.com.</p> }
+        </div>
+
+        <div>
+          <div class="flex items-baseline justify-between">
+            <label for="password" class="field-label">Password</label>
+            <a href="#" class="text-[13px] font-semibold text-primary hover:underline" (click)="$event.preventDefault()">Forgot password?</a>
+          </div>
+          <div class="relative">
+            <input id="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password"
+              formControlName="password" class="field-input pr-11" [class.is-invalid]="invalid('password')"
+              [attr.aria-invalid]="invalid('password')" />
+            <button type="button" class="absolute right-1 top-1/2 -translate-y-1/2 h-9 w-9 grid place-items-center rounded-md text-muted hover:text-ink cursor-pointer"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'" (click)="showPassword.set(!showPassword())">
+              <ui-icon [name]="showPassword() ? 'eye-off' : 'eye'" [size]="18" />
+            </button>
+          </div>
+          @if (invalid('password')) {
+            <p class="field-error">Password needs at least 6 characters.</p>
+          } @else {
+            <p class="field-hint">Demo: any password with 6 or more characters works.</p>
+          }
+        </div>
+
+        <label class="flex items-center gap-2.5 text-sm text-ink-soft cursor-pointer select-none">
+          <input type="checkbox" formControlName="remember" class="size-4 rounded accent-primary" />
+          Keep me signed in on this device
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-lg w-full" [disabled]="loading()">
+          @if (loading()) {
+            <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3" />
+              <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            Signing in
+          } @else {
+            Sign in
+          }
+        </button>
+      </form>
+
+      <p class="mt-8 text-center text-sm text-muted">
+        New to Alon? <a href="#" class="font-semibold text-primary hover:underline" (click)="$event.preventDefault()">Request access</a>
+      </p>
+    </div>
+  </section>
+</div>
