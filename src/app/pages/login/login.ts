@@ -18,7 +18,7 @@ export class Login {
   private readonly toast = inject(ToastService);
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    email: ['andrea@alonstore.ph', [Validators.required, Validators.email]],
+    email: ['testemail@test.com', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     remember: [true],
   });
